@@ -85,7 +85,11 @@ export const IconPanel = ({
               )}
               <div className="flex flex-col gap-1">
                 <div className="flex items-center gap-3">
-                  {title && <h5 className="text-base text-foreground m-0">{title}</h5>}
+                  {title && (
+                    <span className="text-base text-foreground m-0 font-heading font-semibold">
+                      {title}
+                    </span>
+                  )}
                 </div>
                 {children && (
                   <span className="text-sm text-foreground-light not-prose">{children}</span>
