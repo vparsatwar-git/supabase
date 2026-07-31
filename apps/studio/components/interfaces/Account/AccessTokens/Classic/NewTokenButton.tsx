@@ -35,11 +35,11 @@ export const NewTokenButton = ({ onCreateToken }: NewAccessTokenButtonProps) => 
           <DropdownMenuTrigger asChild>
             <Button
               variant="primary"
-              title="Choose token scope"
               className="rounded-l-none px-[4px] py-[5px]"
               icon={<ChevronDown />}
             />
           </DropdownMenuTrigger>
+
           <DropdownMenuContent align="end" side="bottom">
             <DropdownMenuItem
               key="experimental-token"
