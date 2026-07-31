@@ -227,8 +227,12 @@ export const AdvisorPanel = () => {
     })
   }
 
-  const handleUpdateNotificationStatus = (id: string, status: 'archived' | 'seen') => {
-    updateNotifications({ ids: [id], status })
+  const handleArchiveNotification = (item: AdvisorItem) => {
+    if (item.source !== 'notification') return
+    const notification = item.original as Notification
+    const nextStatus = notification.status === 'archived' ? 'seen' : 'archived'
+    markedRead.current = markedRead.current.filter((id) => id !== notification.id)
+    updateNotifications({ ids: [notification.id], status: nextStatus })
   }
 
   const handleClearAllFilters = () => {
@@ -246,13 +250,13 @@ export const AdvisorPanel = () => {
             selectedItem={selectedItem}
             onBack={handleBackToList}
             onClose={handleClose}
+            onArchive={handleArchiveNotification}
           />
           <div className="flex-1 overflow-y-auto">
             {selectedItem ? (
               <AdvisorDetail
                 item={selectedItem}
                 projectRef={project?.ref ?? ''}
-                onUpdateNotificationStatus={handleUpdateNotificationStatus}
                 onAfterLintAction={handleBackToList}
               />
             ) : (
@@ -291,6 +295,7 @@ export const AdvisorPanel = () => {
               activeTab={activeTab}
               severityFilters={[...severityFilters]}
               onItemClick={handleItemClick}
+              onArchiveNotification={handleArchiveNotification}
               onClearFilters={handleClearAllFilters}
               hiddenItemsCount={hiddenItemsCount}
               hasAnyFilters={hasAnyFilters}
