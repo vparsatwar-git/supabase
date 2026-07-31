@@ -12,13 +12,12 @@ import {
   type SetupIntent,
 } from '@stripe/stripe-js'
 import { Form } from '@ui/components/shadcn/ui/form'
-import { Check, ChevronsUpDown, HelpCircle } from 'lucide-react'
+import { Check, ChevronsUpDown } from 'lucide-react'
 import { forwardRef, useEffect, useId, useImperativeHandle, useMemo, useRef, useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import { toast } from 'sonner'
 import {
   Button,
-  Checkbox,
   cn,
   Command,
   CommandEmpty,
@@ -34,18 +33,17 @@ import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
 } from 'ui'
 import { FormItemLayout } from 'ui-patterns/form/FormItemLayout/FormItemLayout'
 import { z } from 'zod'
 
+import { PurchasingAsRadioButtons } from '@/components/interfaces/Organization/BillingSettings/BillingCustomerData/BillingCustomerDataForm'
 import { TAX_IDS } from '@/components/interfaces/Organization/BillingSettings/BillingCustomerData/TaxID.constants'
 import {
   getEffectiveTaxCountry,
   resolveStoredTaxId,
 } from '@/components/interfaces/Organization/BillingSettings/BillingCustomerData/TaxID.utils'
+import { PurchasingAs } from '@/components/interfaces/Organization/BillingSettings/BillingCustomerData/useBillingCustomerDataForm'
 import type { CustomerAddress, CustomerTaxId } from '@/data/organizations/types'
 import { getURL } from '@/lib/helpers'
 
@@ -147,7 +145,11 @@ export const NewPaymentMethodElement = forwardRef(
     const taxIdValue = rawTaxIdValue?.trim() ?? ''
     const selectedTaxId = TAX_IDS.find((option) => option.name === tax_id_name)
 
-    const [purchasingAsBusiness, setPurchasingAsBusiness] = useState(currentTaxId != null)
+    const [purchasingAs, setPurchasingAs] = useState<PurchasingAs>(
+      currentTaxId != null ? 'business' : 'individual'
+    )
+    const purchasingAsBusiness = purchasingAs === 'business'
+
     const [stripeAddress, setStripeAddress] = useState<
       StripeAddressElementChangeEvent['value'] | undefined
     >(undefined)
@@ -289,6 +291,7 @@ export const NewPaymentMethodElement = forwardRef(
           apiKey: process.env.NEXT_PUBLIC_GOOGLE_MAPS_KEY!,
           mode: 'google_maps_api',
         },
+
         display: { name: purchasingAsBusiness ? 'organization' : 'full' },
         // Use live form state (stripeAddress) so the address survives remounts triggered
         // by the purchasingAsBusiness toggle (which changes the key prop). Without this,
@@ -344,28 +347,10 @@ export const NewPaymentMethodElement = forwardRef(
 
         {fullyLoaded && (
           <div className="flex items-center space-x-2 py-4">
-            <Checkbox
-              id="business"
-              checked={purchasingAsBusiness}
-              onCheckedChange={() => setPurchasingAsBusiness(!purchasingAsBusiness)}
+            <PurchasingAsRadioButtons
+              onSetPurchasingAs={setPurchasingAs}
+              purchasingAs={purchasingAs}
             />
-            <label htmlFor="business" className="text-foreground text-sm leading-none">
-              I’m purchasing as a business
-            </label>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <HelpCircle
-                  size={14}
-                  className="text-foreground-lighter hover:text-foreground transition"
-                />
-              </TooltipTrigger>
-              <TooltipContent side="top" className="w-72">
-                Check this only if you need a tax ID (e.g. US EIN, VAT, GST) on your invoice. You’ll
-                be asked to enter it, and it’ll appear on a compliant business invoice. If you don’t
-                have a tax ID, or don’t need one shown, leave this unchecked. You’ll still receive a
-                receipt.
-              </TooltipContent>
-            </Tooltip>
           </div>
         )}
 
